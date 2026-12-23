@@ -1,0 +1,176 @@
+import AppKit
+import FastFireCore
+
+/// Shows and hides the launcher and connects its views to the view model.
+@MainActor
+public final class LauncherPanelController: NSObject {
+    public private(set) var isVisible = false
+
+    let viewModel: LauncherViewModel
+    let contentView = LauncherContentView()
+    let panel: LauncherPanel
+
+    public init(searcher: any Searching, performer: any ActionPerforming) {
+        viewModel = LauncherViewModel(searcher: searcher, performer: performer)
+        panel = LauncherPanel(contentView: contentView)
+        super.init()
+        connectViewModel()
+        connectViews()
+    }
+
+    public func toggle() {
+        if isVisible {
+            hide()
+        } else {
+            show()
+        }
+    }
+
+    /// Shows the launcher with an empty query, on the screen with the mouse pointer.
+    public func show(mode: LauncherMode = .root) {
+        viewModel.enter(mode)
+        if !isVisible {
+            isVisible = true
+            moveToActiveScreen()
+            fadeIn()
+        }
+        panel.makeKeyAndOrderFront(nil)
+        contentView.searchBar.focus()
+    }
+
+    public func hide() {
+        // Ordering out resigns key, which leads back here.
+        guard isVisible else { return }
+        isVisible = false
+        panel.orderOut(nil)
+        // Ends any unfinished input method composition.
+        panel.makeFirstResponder(nil)
+    }
+
+    /// Call when the underlying data changed. Keeps the query and, if possible, the selection.
+    public func reload() {
+        // Showing queries anyway.
+        guard isVisible else { return }
+        viewModel.refresh()
+    }
+
+    // MARK: Wiring
+
+    private func connectViewModel() {
+        viewModel.onChange = { [weak self] change in self?.render(change) }
+        viewModel.onDismiss = { [weak self] in self?.hide() }
+    }
+
+    private func connectViews() {
+        panel.delegate = self
+        panel.onKeyEquivalent = { [weak self] stroke in self?.handle(stroke) ?? false }
+        panel.onUndoOrRedo = { [weak self] in self?.adoptTypedQuery() }
+        contentView.searchBar.field.delegate = self
+        contentView.list.onSelect = { [weak self] index in self?.viewModel.select(index) }
+        contentView.list.onActivate = { [weak self] index in self?.viewModel.activate(at: index) }
+        contentView.preview.textView.onKeyDown = { [weak self] event in self?.redirectToSearchField(event) }
+    }
+
+    private func render(_ change: LauncherViewModel.Change) {
+        contentView.render(viewModel, change: change)
+        resizePanel()
+        announceSelection()
+    }
+
+    /// The focus stays in the search field, so VoiceOver wouldn't notice the selection otherwise.
+    private func announceSelection() {
+        guard isVisible, NSWorkspace.shared.isVoiceOverEnabled,
+              let result = viewModel.selectedResult else { return }
+        NSAccessibility.post(element: panel, notification: .announcementRequested, userInfo: [
+            .announcement: result.spokenDescription,
+            .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+        ])
+    }
+
+    // MARK: Keyboard
+
+    private var keyContext: KeyMapper.Context {
+        KeyMapper.Context(
+            mode: viewModel.mode,
+            isQueryEmpty: viewModel.query.isEmpty,
+            canDelete: viewModel.canDeleteSelected,
+            hasMarkedText: panel.isComposingText
+        )
+    }
+
+    private func handle(_ stroke: KeyStroke) -> Bool {
+        guard let command = KeyMapper.command(for: stroke, in: keyContext) else { return false }
+        viewModel.perform(command)
+        return true
+    }
+
+    private func adoptTypedQuery() {
+        viewModel.setQuery(contentView.searchBar.field.stringValue)
+    }
+
+    private func redirectToSearchField(_ event: NSEvent) {
+        contentView.searchBar.focus()
+        panel.firstResponder?.keyDown(with: event)
+    }
+
+    // MARK: Window
+
+    private func moveToActiveScreen() {
+        let screens = NSScreen.screens
+        let index = PanelPlacement.screenIndex(containing: NSEvent.mouseLocation, in: screens.map(\.frame))
+        guard let screen = index.map({ screens[$0] }) ?? NSScreen.main else { return }
+        let size = contentView.launcherLayout.size
+        let maxSize = CGSize(width: size.width, height: LauncherLayout.maxHeight)
+        let topLeft = PanelPlacement.topLeft(maxSize: maxSize, in: screen.visibleFrame)
+        panel.setFrame(PanelPlacement.frame(topLeft: topLeft, size: size), display: true)
+    }
+
+    private func resizePanel() {
+        let size = contentView.launcherLayout.size
+        guard size != panel.frame.size else { return }
+        let topLeft = CGPoint(x: panel.frame.minX, y: panel.frame.maxY)
+        panel.setFrame(PanelPlacement.frame(topLeft: topLeft, size: size), display: true)
+        panel.invalidateShadow()
+    }
+
+    private func fadeIn() {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            panel.alphaValue = 1
+            return
+        }
+        panel.alphaValue = 0
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.08
+            panel.animator().alphaValue = 1
+        }
+    }
+}
+
+extension LauncherPanelController: NSWindowDelegate {
+    public func windowDidResignKey(_ notification: Notification) {
+        hide()
+    }
+}
+
+extension LauncherPanelController: NSTextFieldDelegate {
+    public func controlTextDidChange(_ notification: Notification) {
+        adoptTypedQuery()
+    }
+
+    public func control(
+        _ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector
+    ) -> Bool {
+        var context = keyContext
+        context.hasMarkedText = textView.hasMarkedText()
+        if let command = KeyMapper.command(for: commandSelector, in: context) {
+            viewModel.perform(command)
+            return true
+        }
+        return Self.keepsFocus(commandSelector) && !context.hasMarkedText
+    }
+
+    /// Tab has nowhere useful to go, as every other view hands its keys to the search field.
+    private static func keepsFocus(_ selector: Selector) -> Bool {
+        selector == #selector(NSResponder.insertTab(_:)) || selector == #selector(NSResponder.insertBacktab(_:))
+    }
+}
