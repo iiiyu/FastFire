@@ -45,20 +45,19 @@ final class TemporaryFolder {
     }
 }
 
-/// An empty defaults suite that is removed together with this object.
+/// An empty defaults suite that is deleted together with this object.
 final class TemporaryDefaults {
     let defaults: UserDefaults
-    private let name = "FastFireTests-\(UUID().uuidString)"
+    private let folder: TemporaryFolder
 
     struct Unavailable: Error {}
 
     init() throws {
-        guard let defaults = UserDefaults(suiteName: name) else { throw Unavailable() }
+        folder = try TemporaryFolder()
+        // A path keeps the file out of ~/Library/Preferences, where removing a suite leaves an empty one.
+        let path = folder.url.appending(path: "defaults").path
+        guard let defaults = UserDefaults(suiteName: path) else { throw Unavailable() }
         self.defaults = defaults
-    }
-
-    deinit {
-        defaults.removePersistentDomain(forName: name)
     }
 }
 
