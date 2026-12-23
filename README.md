@@ -1,16 +1,56 @@
 # FastFire
 
-A small, fast, open-source launcher for macOS, in the spirit of Raycast and Alfred. Written in Swift and AppKit with no external dependencies.
+A very simple, open-source launcher for macOS. Swift and AppKit, no dependencies.
 
-Press <kbd>⌥</kbd><kbd>Space</kbd> and type:
+![Searching for an app](docs/images/apps.jpg)
 
-| To | Type |
-| --- | --- |
-| Launch an app | Part of its name, its initials (`vsc`), or pinyin (`weixin`, `wx`) |
-| Search Google | Anything. When nothing else matches, it is the first result |
-| Calculate | `2(3+4)^2`, `100 + 10%`, `sqrt(2)`. Return copies the answer |
-| Search the clipboard history | `clipboard`, then Return |
-| Look up a word | `define hello` or `词典 苹果`, or open `dictionary` and type words |
+## Why
+
+I love this kind of app. I went from Alfred to Raycast, but I only ever used a small part of what they do: open an app, search Google, do a quick calculation, find something I copied, look up a word.
+
+So I made the simplest version that does just that, for myself.
+
+I know it isn't the only one. I have seen more than one open-source launcher like this in my X timeline. But we live in a time when you can wish for software and get it, so why not make your own?
+
+**Missing something?** FastFire is small on purpose. Fork it and add what you need.
+
+## What it does
+
+Press <kbd>⌥</kbd><kbd>Space</kbd> and type.
+
+### Open apps
+
+Type part of a name, its initials (`vsc`), or pinyin (`weixin`, `wx`). Apps you use often move up.
+
+### Search Google
+
+When no app matches, Google is the first result. Return opens it in your default browser.
+
+![Searching Google](docs/images/google.jpg)
+
+### Calculate
+
+`2(3+4)^2`, `100 + 10%`, `sqrt(2)`. Return copies the answer.
+
+![Calculating](docs/images/calculator.jpg)
+
+### Find what you copied
+
+Type `clipboard` and press Return to search your clipboard history.
+
+![Clipboard history](docs/images/clipboard.jpg)
+
+### Look up a word
+
+Type `define hello` or `词典 苹果`. Or type `dictionary`, press Return and look up one word after another.
+
+![Looking up a word](docs/images/dictionary.jpg)
+
+### Put it where you like
+
+Drag the launcher by its search bar or footer. It snaps to the guides when it gets close, and remembers where you left it.
+
+![Dragging the launcher, with guides](docs/images/drag.jpg)
 
 ## Install
 
@@ -24,9 +64,9 @@ FastFire lives in the menu bar. To change the shortcut, open it at login or mana
 
 If you use an input method such as Pinyin, turn on Start with an English keyboard in Settings. FastFire then opens with the U.S. or ABC keyboard. You can switch while it is open, and your earlier input source returns when it closes.
 
-Drag the launcher by its search bar or footer to move it. Guides show its default position, and it snaps to them when it gets close. Settings can reset the position.
-
 If Raycast or Alfred already uses ⌥Space, record another shortcut in Settings.
+
+![Settings](docs/images/settings.jpg)
 
 ## Keys
 
@@ -57,7 +97,7 @@ make icon      # redraw Resources/AppIcon.icns
 | Module | Contains |
 | --- | --- |
 | `FastFireCore` | Every feature, without views. Each implements `ResultProvider`; `SearchCoordinator` orders their results |
-| `FastFireUI` | The launcher panel and its view model |
+| `FastFireUI` | The launcher panel, its view model and the Settings window |
 | `FastFire` | The app delegate and the menu bar item, which wire the rest together |
 
 To add a feature, write a `ResultProvider`, add it to `SearchCoordinator`, and handle any new `ResultAction` in `ActionPerformer`.
