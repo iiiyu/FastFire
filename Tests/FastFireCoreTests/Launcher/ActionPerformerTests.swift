@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import Testing
 @testable import FastFireCore
 
@@ -12,27 +12,23 @@ private final class SpyWorkspace: WorkspaceOpening {
 }
 
 @MainActor
-final class ActionPerformerTests {
-    private let suiteName = "ActionPerformerTests-\(UUID().uuidString)"
-    private let pasteboard = NSPasteboard.withUniqueName()
+struct ActionPerformerTests {
+    private let suite: TemporaryDefaults
+    private let pasteboard = FakePasteboard()
     private let workspace = SpyWorkspace()
     private let store = ClipboardStore(fileURL: nil)
     private let usage: UsageStore
     private let performer: ActionPerformer
 
     init() throws {
-        usage = UsageStore(defaults: try #require(UserDefaults(suiteName: suiteName)))
+        suite = try TemporaryDefaults()
+        usage = UsageStore(defaults: suite.defaults)
         performer = ActionPerformer(
             workspace: workspace,
             usage: usage,
             clipboardStore: store,
             clipboardWriter: ClipboardWriter(store: store, pasteboard: pasteboard)
         )
-    }
-
-    deinit {
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
-        pasteboard.releaseGlobally()
     }
 
     @Test func launchingAnAppRecordsItsUse() {
@@ -50,14 +46,14 @@ final class ActionPerformerTests {
 
     @Test func copiesText() {
         #expect(performer.perform(.copyText("42")) == .dismiss)
-        #expect(pasteboard.string(forType: .string) == "42")
+        #expect(pasteboard.written == [.text("42")])
     }
 
     @Test func copiesAClipboardItem() throws {
         store.add(.text("hello"), sourceApp: nil, at: Date())
         let id = try #require(store.items.first?.id)
         #expect(performer.perform(.copyClipboardItem(id)) == .dismiss)
-        #expect(pasteboard.string(forType: .string) == "hello")
+        #expect(pasteboard.written == [.text("hello")])
     }
 
     @Test func refreshesWhenTheClipboardItemIsGone() {

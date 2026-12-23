@@ -3,12 +3,12 @@ import Testing
 @testable import FastFireCore
 
 struct ClipboardHistoryFileTests {
-    private let directory: TemporaryDirectory
+    private let directory: TemporaryFolder
     private let file: ClipboardHistoryFile
     private let items = [ClipboardItem(content: .text("a"), copiedAt: .reference)]
 
     init() throws {
-        directory = try TemporaryDirectory()
+        directory = try TemporaryFolder()
         file = ClipboardHistoryFile(url: directory.url.appending(path: "nested/history.json"))
     }
 

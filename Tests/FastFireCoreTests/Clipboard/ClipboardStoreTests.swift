@@ -4,11 +4,11 @@ import Testing
 
 @MainActor
 struct ClipboardStoreTests {
-    private let directory: TemporaryDirectory
+    private let directory: TemporaryFolder
     private let fileURL: URL
 
     init() throws {
-        directory = try TemporaryDirectory()
+        directory = try TemporaryFolder()
         fileURL = directory.url.appending(path: "history.json")
     }
 

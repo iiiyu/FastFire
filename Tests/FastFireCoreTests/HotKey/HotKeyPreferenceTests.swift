@@ -3,16 +3,12 @@ import Testing
 @testable import FastFireCore
 
 @MainActor
-final class HotKeyPreferenceTests {
-    private let suiteName = "HotKeyPreferenceTests-\(UUID().uuidString)"
-    private let defaults: UserDefaults
+struct HotKeyPreferenceTests {
+    private let suite: TemporaryDefaults
+    private var defaults: UserDefaults { suite.defaults }
 
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: suiteName))
-    }
-
-    deinit {
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        suite = try TemporaryDefaults()
     }
 
     @Test func startsWithTheDefault() {

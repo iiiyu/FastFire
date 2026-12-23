@@ -50,7 +50,7 @@ struct PasteboardTests {
     }
 
     @Test func resolvesFileReferenceURLs() throws {
-        let directory = try TemporaryDirectory()
+        let directory = try TemporaryFolder()
         let url = directory.url.appending(path: "a.txt")
         try Data().write(to: url)
         let reference = try #require((url as NSURL).fileReferenceURL())

@@ -47,23 +47,6 @@ final class FakePasteboard: PasteboardReading, PasteboardWriting {
     }
 }
 
-/// A directory that is removed when the instance is released.
-final class TemporaryDirectory {
-    let url = FileManager.default.temporaryDirectory.appending(path: "FastFireTests-\(UUID().uuidString)")
-
-    init() throws {
-        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-    }
-
-    deinit {
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    func contents() throws -> [String] {
-        try FileManager.default.contentsOfDirectory(atPath: url.path)
-    }
-}
-
 /// Waits for something asynchronous; the generous timeout only matters for failing tests.
 @MainActor
 func eventually(_ condition: () -> Bool) async -> Bool {

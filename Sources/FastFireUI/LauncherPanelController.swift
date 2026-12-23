@@ -31,6 +31,8 @@ public final class LauncherPanelController: NSObject {
         viewModel.enter(mode)
         if !isVisible {
             isVisible = true
+            // Undoes `returnFocus`; a hidden app can't show windows.
+            if NSApplication.shared.isHidden { NSApplication.shared.unhideWithoutActivation() }
             moveToActiveScreen()
             fadeIn()
         }
@@ -45,6 +47,14 @@ public final class LauncherPanelController: NSObject {
         panel.orderOut(nil)
         // Ends any unfinished input method composition.
         panel.makeFirstResponder(nil)
+        returnFocus()
+    }
+
+    /// The shortcut doesn't activate FastFire, but opening it from Finder does. It has no other
+    /// windows, so it would then keep the focus.
+    private func returnFocus() {
+        guard NSApplication.shared.isActive, NSApplication.shared.modalWindow == nil else { return }
+        NSApplication.shared.hide(nil)
     }
 
     /// Call when the underlying data changed. Keeps the query and, if possible, the selection.
