@@ -54,7 +54,14 @@ Drag the launcher by its search bar or footer. It snaps to the guides when it ge
 
 ## Install
 
-You need macOS 14 or later and Xcode 16 or later.
+You need macOS 14 or later, on Apple silicon or Intel.
+
+1. Download the zip from the [latest release](https://github.com/iiiyu/FastFire/releases/latest) and open it.
+2. Move FastFire to your Applications folder and open it.
+
+The app is signed by NEURAL CRAFT LIMITED and notarized by Apple.
+
+Or build it yourself with Xcode 16 or later:
 
 ```sh
 make install   # builds FastFire.app and copies it to /Applications
@@ -87,6 +94,7 @@ A launcher sees everything you type into it and everything you copy. That should
 - **No special permissions.** It doesn't ask for Accessibility, Screen Recording, Input Monitoring or Full Disk Access. That is why choosing a clipboard entry copies it and leaves the ⌘V to you.
 - **No dependencies.** It only uses Apple's frameworks, so there is no third-party code to trust.
 - **Passwords stay out of the history.** Entries that password managers mark as concealed or transient are never recorded.
+- **What it remembers stays local.** To sort results, it counts which apps you open. That stays in its preferences file on your Mac.
 - **You control the clipboard history.** It stays in `~/Library/Application Support/FastFire`. Delete single entries, clear everything, or turn it off in Settings. By default it keeps the last 200 texts and copied files, and never images.
 - **Small enough to check.** Read the source and build it yourself.
 
