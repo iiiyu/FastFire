@@ -44,11 +44,16 @@ final class PreviewView: NSScrollView {
 /// back to the search field.
 final class PreviewTextView: NSTextView {
     var onKeyDown: ((NSEvent) -> Void)?
+    var onPaste: (() -> Void)?
 
     override func keyDown(with event: NSEvent) {
         guard let onKeyDown, !event.modifierFlags.contains(.command) else {
             return super.keyDown(with: event)
         }
         onKeyDown(event)
+    }
+
+    override func paste(_ sender: Any?) {
+        onPaste?()
     }
 }

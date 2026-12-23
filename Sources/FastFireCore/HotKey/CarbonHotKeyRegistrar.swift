@@ -17,9 +17,15 @@ final class CarbonHotKeyRegistrar: HotKeyRegistering {
     nonisolated static let signature: OSType = 0x4646_484B
 
     var onPress: ((UInt32) -> Bool)?
+    private let systemHotKeys: () -> Set<HotKey>
     private var eventHandler: CarbonEventHandler?
 
+    init(systemHotKeys: @escaping () -> Set<HotKey> = SystemHotKeys.enabled) {
+        self.systemHotKeys = systemHotKeys
+    }
+
     func register(_ hotKey: HotKey, id: UInt32) throws -> AnyObject {
+        guard !systemHotKeys().contains(hotKey) else { throw HotKeyError.usedBySystem(hotKey) }
         try installEventHandlerIfNeeded()
         var reference: EventHotKeyRef?
         let status = RegisterEventHotKey(

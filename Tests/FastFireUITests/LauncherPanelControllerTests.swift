@@ -141,6 +141,24 @@ struct LauncherPanelControllerTests {
         #expect(performer.actions == [.copyText("delete two")])
     }
 
+    @Test func searchFieldTakesOverWhenTheFocusedPreviewDisappears() {
+        model.enter(.clipboard)
+        controller.panel.makeFirstResponder(content.preview.textView)
+        model.setQuery("nothing")
+        #expect(content.preview.isHidden)
+        #expect(content.searchBar.field.currentEditor() != nil)
+    }
+
+    /// Stops short of pasting, which would read the user's pasteboard.
+    @Test func previewHandsPastingOver() throws {
+        var pastes = 0
+        content.preview.textView.onPaste = { pastes += 1 }
+        model.enter(.clipboard)
+        controller.panel.makeFirstResponder(content.preview.textView)
+        #expect(try press("v"))
+        #expect(pastes == 1)
+    }
+
     @Test func emptyDictionaryShowsALabel() {
         model.enter(.dictionary)
         #expect(!content.emptyLabel.isHidden)

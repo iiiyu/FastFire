@@ -82,8 +82,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         alert.informativeText = "This can't be undone."
         alert.addButton(withTitle: "Clear").hasDestructiveAction = true
         alert.addButton(withTitle: "Cancel")
-        NSApp.activate()
-        if alert.runModal() == .alertFirstButtonReturn { actions.clearClipboard() }
+        if alert.runInFront() == .alertFirstButtonReturn { actions.clearClipboard() }
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -95,8 +94,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                 try service.register()
             }
         } catch {
-            NSApp.activate()
-            NSAlert(error: error).runModal()
+            NSAlert(error: error).runInFront()
         }
     }
 }

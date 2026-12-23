@@ -3,12 +3,16 @@ import Foundation
 public enum HotKeyError: Error, Equatable, LocalizedError {
     /// Carbon refused the hotkey; `status` is its `OSStatus`.
     case registrationFailed(HotKey, status: Int32)
+    /// The shortcut is turned on in System Settings.
+    case usedBySystem(HotKey)
     case handlerInstallationFailed(status: Int32)
 
     public var errorDescription: String? {
         switch self {
         case .registrationFailed(let hotKey, let status):
             "The hotkey \(hotKey.displayString) could not be registered (error \(status))."
+        case .usedBySystem(let hotKey):
+            "macOS already uses \(hotKey.displayString)."
         case .handlerInstallationFailed(let status):
             "Hotkeys are unavailable (error \(status))."
         }

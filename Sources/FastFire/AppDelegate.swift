@@ -18,9 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appIndex.start()
         clipboardMonitor.start()
         statusMenu = makeStatusMenu()
-        if !register(hotKeyPreference.hotKey) {
-            showHotKeyError(hotKeyPreference.hotKey)
-        }
+        _ = register(hotKeyPreference.hotKey)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -67,28 +65,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func selectHotKey(_ hotKey: HotKey) -> Bool {
-        guard register(hotKey) else {
-            showHotKeyError(hotKey)
-            return false
-        }
+        guard register(hotKey) else { return false }
         hotKeyPreference.hotKey = hotKey
         return true
     }
 
+    /// Tells the user if it fails; the earlier shortcut then keeps working.
     private func register(_ hotKey: HotKey) -> Bool {
         do {
             try hotKeyCenter.register(hotKey) { [weak self] in self?.panel.toggle() }
             return true
         } catch {
+            showHotKeyError(error)
             return false
         }
     }
 
-    private func showHotKeyError(_ hotKey: HotKey) {
+    private func showHotKeyError(_ error: any Error) {
         let alert = NSAlert()
-        alert.messageText = "\(hotKey.displayString) is not available"
-        alert.informativeText = "Another app may be using it. Choose a different shortcut from the FastFire menu."
-        NSApp.activate()
-        alert.runModal()
+        alert.messageText = "The shortcut is not available"
+        alert.informativeText = "\(error.localizedDescription) Choose a different one from the FastFire menu."
+        alert.runInFront()
     }
 }

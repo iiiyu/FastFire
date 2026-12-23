@@ -28,6 +28,8 @@ public final class LauncherPanelController: NSObject {
 
     /// Shows the launcher with an empty query, on the screen with the mouse pointer.
     public func show(mode: LauncherMode = .root) {
+        // An open alert would keep the panel from receiving any input.
+        guard NSApplication.shared.modalWindow == nil else { return }
         viewModel.enter(mode)
         if !isVisible {
             isVisible = true
@@ -79,10 +81,14 @@ public final class LauncherPanelController: NSObject {
         contentView.list.onSelect = { [weak self] index in self?.viewModel.select(index) }
         contentView.list.onActivate = { [weak self] index in self?.viewModel.activate(at: index) }
         contentView.preview.textView.onKeyDown = { [weak self] event in self?.redirectToSearchField(event) }
+        contentView.preview.textView.onPaste = { [weak self] in self?.pasteIntoSearchField() }
     }
 
     private func render(_ change: LauncherViewModel.Change) {
+        let isPreviewFocused = panel.firstResponder === contentView.preview.textView
         contentView.render(viewModel, change: change)
+        // Hiding the focused view would leave the keyboard without a target.
+        if isPreviewFocused, contentView.preview.isHidden { contentView.searchBar.focus() }
         resizePanel()
         announceSelection()
     }
@@ -121,6 +127,11 @@ public final class LauncherPanelController: NSObject {
     private func redirectToSearchField(_ event: NSEvent) {
         contentView.searchBar.focus()
         panel.firstResponder?.keyDown(with: event)
+    }
+
+    private func pasteIntoSearchField() {
+        contentView.searchBar.focus()
+        panel.firstResponder?.tryToPerform(#selector(NSText.paste(_:)), with: nil)
     }
 
     // MARK: Window
