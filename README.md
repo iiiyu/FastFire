@@ -79,12 +79,30 @@ If Raycast or Alfred already uses ⌥Space, record another shortcut in Settings.
 | ⌘, | Open Settings |
 | Esc | Clear the text, then go back, then close |
 
-## Privacy
+## Security and privacy
 
-- FastFire makes no network requests. A Google search opens in your default browser.
-- The clipboard history keeps the last 200 texts and copied files (you can change the number or turn it off in Settings) in `~/Library/Application Support/FastFire`, unencrypted but readable only by your user account. Images are not recorded.
-- Entries that password managers mark as concealed or transient are never recorded.
-- It needs no Accessibility permission. Choosing a clipboard entry copies it; you paste it with ⌘V.
+A launcher sees everything you type into it and everything you copy. That should stay on your Mac.
+
+- **No network code.** FastFire never connects to the internet: no analytics, no crash reports, no account, no update check. When you choose a Google search, it hands the address to your browser, and only then does Google see your query.
+- **No special permissions.** It doesn't ask for Accessibility, Screen Recording, Input Monitoring or Full Disk Access. That is why choosing a clipboard entry copies it and leaves the ⌘V to you.
+- **No dependencies.** It only uses Apple's frameworks, so there is no third-party code to trust.
+- **Passwords stay out of the history.** Entries that password managers mark as concealed or transient are never recorded.
+- **You control the clipboard history.** It stays in `~/Library/Application Support/FastFire`. Delete single entries, clear everything, or turn it off in Settings. By default it keeps the last 200 texts and copied files, and never images.
+- **Small enough to check.** Read the source and build it yourself.
+
+The clipboard history is not encrypted. The file is readable only by your user account, but other software running under your account can read it too.
+
+## Size
+
+| App | Download | Installed |
+| --- | ---: | ---: |
+| **FastFire 0.1.0** | **1 MB** | **2.8 MB** |
+| Alfred 6.0.6 | 5.2 MB | 18.9 MB |
+| LaunchBar 6.24 | 15.0 MB | 28.7 MB |
+| Sol 2.1.365 | 15.0 MB | 38.7 MB |
+| Raycast 2.18.1 | 170.3 MB | 292.4 MB |
+
+Measured on 24 December 2026 from each app's official download. Raycast's is for Apple silicon only; the others also run on Intel. These apps do far more than FastFire, so this shows what a small feature set costs, not who writes better code.
 
 ## Development
 
@@ -102,7 +120,7 @@ make icon      # redraw Resources/AppIcon.icns
 
 To add a feature, write a `ResultProvider`, add it to `SearchCoordinator`, and handle any new `ResultAction` in `ActionPerformer`.
 
-`scripts/bundle.sh` signs ad hoc by default. Set `SIGN_IDENTITY` to sign with your own certificate and `ARCHS="arm64 x86_64"` to build a universal app.
+`scripts/bundle.sh` signs ad hoc by default. Set `SIGN_IDENTITY` to sign with your own certificate and `ARCHS="arm64 x86_64"` to build a universal app. `scripts/release.sh` builds the notarized download.
 
 ## License
 

@@ -18,6 +18,10 @@ cp "$binaries/FastFire" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"
 
-codesign --force --options runtime --sign "${SIGN_IDENTITY:--}" "$app"
+identity="${SIGN_IDENTITY:--}"
+# Notarization requires a secure timestamp, which ad hoc signatures can't have.
+timestamp="--timestamp"
+if [[ "$identity" == "-" ]]; then timestamp="--timestamp=none"; fi
+codesign --force --options runtime "$timestamp" --sign "$identity" "$app"
 codesign --verify --strict "$app"
 echo "Built $app"

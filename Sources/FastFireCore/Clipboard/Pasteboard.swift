@@ -19,7 +19,7 @@ public protocol PasteboardWriting: AnyObject {
 
 extension NSPasteboard.PasteboardType {
     /// Marks content written by FastFire, which `ClipboardWriter` records itself.
-    static let writtenByFastFire = Self("io.github.fastfire.written-by-fastfire")
+    static let writtenByFastFire = Self("io.github.iiiyu.fastfire.written-by-fastfire")
 
     /// Content that must not end up in a clipboard history; see nspasteboard.org.
     static let excludedFromHistory: Set<Self> = [
