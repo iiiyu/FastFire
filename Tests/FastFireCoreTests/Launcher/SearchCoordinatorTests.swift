@@ -5,6 +5,7 @@ import Testing
 private final class StubProvider: ResultProvider {
     let id: String
     var isEmpty: Bool
+    var detail: String?
     private(set) var queries: [String] = []
 
     init(_ id: String, isEmpty: Bool = false) {
@@ -15,7 +16,7 @@ private final class StubProvider: ResultProvider {
     func results(for query: String) -> [SearchResult] {
         queries.append(query)
         guard !isEmpty else { return [] }
-        return [SearchResult(id: id, title: id, icon: .symbol("star"), action: .copyText(query))]
+        return [SearchResult(id: id, title: id, icon: .symbol("star"), detail: detail, action: .copyText(query))]
     }
 }
 
@@ -50,7 +51,13 @@ struct SearchCoordinatorTests {
         #expect(ids("1+1") == ["calculator", "apps", "commands", "web"])
     }
 
+    @Test func failedInlineDefinitionLeavesWebSearchFirst() {
+        apps.isEmpty = true
+        #expect(ids("def leppard") == ["web"])
+    }
+
     @Test func inlineDefinitionLooksUpOnlyTheTerm() {
+        dictionary.detail = "A greeting."
         #expect(ids("define hello") == ["dictionary", "apps", "web"])
         #expect(dictionary.queries == ["hello"])
     }

@@ -30,6 +30,17 @@ extension Decimal {
         return digits
     }
 
+    /// Moves the decimal point `places` to the right.
+    func shifted(by places: Int) throws -> Decimal {
+        var source = self
+        var result = Decimal()
+        guard let places = Int16(exactly: places),
+              NSDecimalMultiplyByPowerOf10(&result, &source, places, .plain) == .noError else {
+            throw CalculatorError.outOfRange
+        }
+        return result
+    }
+
     func rounded(scale: Int, _ mode: NSDecimalNumber.RoundingMode) -> Decimal {
         var source = self
         var result = Decimal()

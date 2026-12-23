@@ -17,7 +17,9 @@ enum Arithmetic {
         let sum = try checked(left + right)
         guard !left.isZero, !right.isZero, !sum.isZero else { return sum }
         // What is left of 1 - 1/3*3 is only the rounding error of the operands.
-        let isNoise = sum.magnitudeExponent < left.magnitudeExponent - 34
+        // Integers have none.
+        let isInteger = left.exponent >= 0 && right.exponent >= 0
+        let isNoise = !isInteger && sum.magnitudeExponent < left.magnitudeExponent - 34
         return isNoise ? 0 : sum
     }
 
@@ -32,10 +34,12 @@ enum Arithmetic {
     static func divide(_ left: Decimal, _ right: Decimal) throws -> Decimal {
         guard !right.isZero else { throw CalculatorError.divisionByZero }
         guard !left.isZero else { return 0 }
-        guard magnitudes.contains(left.magnitudeExponent - right.magnitudeExponent) else {
-            throw CalculatorError.outOfRange
-        }
-        return try checked(left / right)
+        let magnitude = left.magnitudeExponent - right.magnitudeExponent
+        guard magnitudes.contains(magnitude) else { throw CalculatorError.outOfRange }
+        // `Decimal` stops dividing after 38 decimal places, which loses the digits of small
+        // quotients. So divide numbers between 0.1 and 1, and move the decimal point afterwards.
+        let quotient = try left.shifted(by: -left.magnitudeExponent) / right.shifted(by: -right.magnitudeExponent)
+        return try checked(quotient.shifted(by: magnitude))
     }
 
     /// The result takes the sign of the divisor, so `-7 mod 3` is 2.

@@ -52,8 +52,9 @@ public final class SearchCoordinator: Searching {
             + providers.webSearch.results(for: query)
     }
 
+    /// Leaves out a failed lookup, because "def leppard" is more likely a web search.
     private func definitionResults(for query: String) -> [SearchResult] {
         guard let term = DictionaryProvider.inlineTerm(in: query) else { return [] }
-        return providers.dictionary.results(for: term)
+        return providers.dictionary.results(for: term).filter { $0.detail != nil }
     }
 }
