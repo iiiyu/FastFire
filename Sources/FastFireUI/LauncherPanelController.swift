@@ -5,6 +5,10 @@ import FastFireCore
 @MainActor
 public final class LauncherPanelController: NSObject {
     public private(set) var isVisible = false
+    /// Called once the panel has the keyboard, shortly after `show` returns.
+    public var onShow: (() -> Void)?
+    /// Called just before the panel gives the keyboard back.
+    public var onHide: (() -> Void)?
 
     let viewModel: LauncherViewModel
     let contentView = LauncherContentView()
@@ -46,6 +50,7 @@ public final class LauncherPanelController: NSObject {
         // Ordering out resigns key, which leads back here.
         guard isVisible else { return }
         isVisible = false
+        onHide?()
         panel.orderOut(nil)
         // Ends any unfinished input method composition.
         panel.makeFirstResponder(nil)
@@ -168,6 +173,15 @@ public final class LauncherPanelController: NSObject {
 }
 
 extension LauncherPanelController: NSWindowDelegate {
+    public func windowDidBecomeKey(_ notification: Notification) {
+        // The search field gets the focus only after this, and macOS can keep an input source per
+        // focused field. Changing it any earlier may not last, or affect the previous app instead.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, isVisible else { return }
+            onShow?()
+        }
+    }
+
     public func windowDidResignKey(_ notification: Notification) {
         hide()
     }

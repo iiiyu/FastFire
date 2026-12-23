@@ -13,11 +13,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     }
 
     private let actions: Actions
+    private let englishInput: EnglishInput
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var hotKey: HotKey
 
-    init(hotKey: HotKey, actions: Actions) {
+    init(hotKey: HotKey, englishInput: EnglishInput, actions: Actions) {
         self.hotKey = hotKey
+        self.englishInput = englishInput
         self.actions = actions
         super.init()
         statusItem.button?.image = NSImage(systemSymbolName: "flame", accessibilityDescription: "FastFire")
@@ -34,6 +36,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             item("Look Up Word", #selector(openDictionary)),
             .separator(),
             shortcutItem(),
+            englishInputItem(),
             loginItem(),
             item("Clear Clipboard History…", #selector(clearClipboard)),
             .separator(),
@@ -60,6 +63,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         return parent
     }
 
+    private func englishInputItem() -> NSMenuItem {
+        let item = item("Start with English Keyboard", #selector(toggleEnglishInput))
+        item.state = englishInput.isEnabled ? .on : .off
+        return item
+    }
+
     private func loginItem() -> NSMenuItem {
         let item = item("Launch at Login", #selector(toggleLaunchAtLogin))
         item.state = SMAppService.mainApp.status == .enabled ? .on : .off
@@ -70,6 +79,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     @objc private func openClipboard() { actions.open(.clipboard) }
     @objc private func openDictionary() { actions.open(.dictionary) }
     @objc private func quit() { NSApp.terminate(nil) }
+
+    @objc private func toggleEnglishInput() { englishInput.isEnabled.toggle() }
 
     @objc private func selectShortcut(_ sender: NSMenuItem) {
         guard let choice = sender.representedObject as? HotKey, actions.selectHotKey(choice) else { return }

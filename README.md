@@ -22,6 +22,8 @@ make install   # builds FastFire.app and copies it to /Applications
 
 FastFire lives in the menu bar. Its menu changes the shortcut, turns on Launch at Login and clears the clipboard history.
 
+If you use an input method such as Pinyin, turn on Start with English Keyboard in the menu. FastFire then opens with the U.S. or ABC keyboard. You can switch while it is open, and your earlier input source returns when it closes.
+
 If Raycast or Alfred already uses ⌥Space, pick another shortcut in the menu.
 
 ## Keys

@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let clipboardStore = ClipboardStore(fileURL: ClipboardStore.defaultFileURL)
     private let hotKeyCenter = HotKeyCenter()
     private let hotKeyPreference = HotKeyPreference()
+    private let englishInput = EnglishInput()
     private lazy var clipboardMonitor = ClipboardMonitor(store: clipboardStore)
     private lazy var panel = makePanel()
     private var statusMenu: StatusMenuController?
@@ -22,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        englishInput.end()
         clipboardMonitor.stop()
         clipboardStore.flush()
         appIndex.stop()
@@ -48,11 +50,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             clipboardStore: clipboardStore,
             clipboardWriter: ClipboardWriter(store: clipboardStore)
         )
-        return LauncherPanelController(searcher: searcher, performer: performer)
+        let panel = LauncherPanelController(searcher: searcher, performer: performer)
+        panel.onShow = { [englishInput] in englishInput.begin() }
+        panel.onHide = { [englishInput] in englishInput.end() }
+        return panel
     }
 
     private func makeStatusMenu() -> StatusMenuController {
-        StatusMenuController(hotKey: hotKeyPreference.hotKey, actions: .init(
+        StatusMenuController(hotKey: hotKeyPreference.hotKey, englishInput: englishInput, actions: .init(
             open: { [weak self] mode in self?.panel.show(mode: mode) },
             clearClipboard: { [weak self] in self?.clearClipboard() },
             selectHotKey: { [weak self] hotKey in self?.selectHotKey(hotKey) ?? false }

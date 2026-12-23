@@ -60,6 +60,16 @@ struct LauncherPanelControllerTests {
         #expect(searcher.queries.count == count)
     }
 
+    @Test func hiddenPanelReportsNoVisibilityChanges() async {
+        var calls = 0
+        controller.onShow = { calls += 1 }
+        controller.onHide = { calls += 1 }
+        controller.windowDidBecomeKey(Notification(name: NSWindow.didBecomeKeyNotification))
+        controller.hide()
+        await withCheckedContinuation { done in DispatchQueue.main.async { done.resume() } }
+        #expect(calls == 0)
+    }
+
     @Test func panelResizesBelowAFixedTopEdge() throws {
         let top = controller.panel.frame.maxY
         #expect(controller.panel.frame.height == 249)
