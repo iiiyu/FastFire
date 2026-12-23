@@ -24,6 +24,8 @@ FastFire lives in the menu bar. To change the shortcut, open it at login or mana
 
 If you use an input method such as Pinyin, turn on Start with an English keyboard in Settings. FastFire then opens with the U.S. or ABC keyboard. You can switch while it is open, and your earlier input source returns when it closes.
 
+Drag the launcher by its search bar or footer to move it. Guides show its default position, and it snaps to them when it gets close. Settings can reset the position.
+
 If Raycast or Alfred already uses ⌥Space, record another shortcut in Settings.
 
 ## Keys

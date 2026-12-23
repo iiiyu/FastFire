@@ -33,10 +33,9 @@ private struct NoInputSources: InputSources {
 
 /// Uses the real panes in a window that never appears.
 @MainActor
-final class SettingsTests {
-    private let defaults: UserDefaults
-    private let folder = FileManager.default.temporaryDirectory
-        .appending(path: "FastFireTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+struct SettingsTests {
+    private let suite: TemporaryDefaults
+    private let position: PanelPositionPreference
     private let registrar = AcceptingRegistrar()
     private let loginItem = FakeLoginItem()
     private let hotKey: HotKeyController
@@ -45,8 +44,9 @@ final class SettingsTests {
     private let settings: SettingsWindowController
 
     init() throws {
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defaults = try #require(UserDefaults(suiteName: folder.appending(path: "defaults").path))
+        suite = try TemporaryDefaults()
+        let defaults = suite.defaults
+        position = PanelPositionPreference(defaults: defaults)
         hotKey = HotKeyController(
             center: HotKeyCenter(registrar: registrar),
             preference: HotKeyPreference(defaults: defaults)
@@ -56,12 +56,9 @@ final class SettingsTests {
         let monitor = ClipboardMonitor(store: store, pasteboard: NSPasteboard.withUniqueName(), interval: 3600)
         clipboard = ClipboardRecorder(store: store, monitor: monitor, defaults: defaults)
         settings = SettingsWindowController(services: .init(
-            hotKey: hotKey, englishInput: englishInput, loginItem: loginItem, clipboard: clipboard
+            hotKey: hotKey, englishInput: englishInput, panelPosition: position,
+            loginItem: loginItem, clipboard: clipboard
         ))
-    }
-
-    deinit {
-        try? FileManager.default.removeItem(at: folder)
     }
 
     private func pane<Pane: NSViewController>(_ type: Pane.Type) throws -> Pane {
@@ -80,6 +77,10 @@ final class SettingsTests {
     @Test func hasATabForEachPane() {
         #expect(settings.tabs.tabViewItems.map(\.label) == ["General", "Clipboard", "About"])
         #expect(settings.window?.styleMask == [.titled, .closable])
+    }
+
+    @Test func windowFitsThePanesFromTheStart() {
+        #expect(settings.window?.contentLayoutRect.size == SettingsForm.paneSize)
     }
 
     @Test func recordsAShortcut() throws {
@@ -130,6 +131,16 @@ final class SettingsTests {
         #expect(!general.loginCaption.isHidden)
         general.loginSettingsButton.performClick(nil)
         #expect(loginItem.openCount == 1)
+    }
+
+    @Test func resetsThePosition() throws {
+        position.position = PanelPosition(centerFraction: 0.3, topGapFraction: 0.1)
+        let general = try pane(GeneralSettingsPane.self)
+        general.refresh()
+        #expect(general.positionButton.isEnabled)
+        general.positionButton.performClick(nil)
+        #expect(position.isDefault)
+        #expect(!general.positionButton.isEnabled)
     }
 
     @Test func changesClipboardOptions() throws {

@@ -13,10 +13,16 @@ public final class LauncherPanelController: NSObject {
     let viewModel: LauncherViewModel
     let contentView = LauncherContentView()
     let panel: LauncherPanel
+    private let position: PanelPositionPreference
+    private let dragger: PanelDragger
 
-    public init(searcher: any Searching, performer: any ActionPerforming) {
+    public init(
+        searcher: any Searching, performer: any ActionPerforming, position: PanelPositionPreference
+    ) {
         viewModel = LauncherViewModel(searcher: searcher, performer: performer)
         panel = LauncherPanel(contentView: contentView)
+        self.position = position
+        dragger = PanelDragger(panel: panel, preference: position, screenAt: Self.screen)
         super.init()
         connectViewModel()
         connectViews()
@@ -75,6 +81,7 @@ public final class LauncherPanelController: NSObject {
     private func connectViews() {
         panel.delegate = self
         panel.onKeyEquivalent = { [weak self] stroke in self?.handle(stroke) ?? false }
+        panel.onMouseDown = { [weak self] event in self?.drag(from: event) ?? false }
         panel.onUndoOrRedo = { [weak self] in self?.adoptTypedQuery() }
         contentView.searchBar.field.delegate = self
         contentView.list.onSelect = { [weak self] index in self?.viewModel.select(index) }
@@ -135,13 +142,27 @@ public final class LauncherPanelController: NSObject {
 
     // MARK: Window
 
-    private func moveToActiveScreen() {
+    private static func screen(at point: CGPoint) -> PanelDragger.Screen? {
         let screens = NSScreen.screens
-        let index = PanelPlacement.screenIndex(containing: NSEvent.mouseLocation, in: screens.map(\.frame))
-        guard let screen = index.map({ screens[$0] }) ?? NSScreen.main else { return }
+        let index = PanelPlacement.screenIndex(containing: point, in: screens.map(\.frame))
+        guard let screen = index.map({ screens[$0] }) ?? NSScreen.main else { return nil }
+        return .init(frame: screen.frame, visibleFrame: screen.visibleFrame)
+    }
+
+    private func drag(from event: NSEvent) -> Bool {
+        let point = contentView.convert(event.locationInWindow, from: nil)
+        guard !panel.isComposingText, contentView.isDragHandle(point) else { return false }
+        // As a click there would, for example after using the preview.
+        contentView.searchBar.focus()
+        dragger.track()
+        return true
+    }
+
+    private func moveToActiveScreen() {
+        guard let screen = Self.screen(at: NSEvent.mouseLocation) else { return }
         let size = contentView.launcherLayout.size
         let maxSize = CGSize(width: size.width, height: LauncherLayout.maxHeight)
-        let topLeft = PanelPlacement.topLeft(maxSize: maxSize, in: screen.visibleFrame)
+        let topLeft = PanelPlacement.topLeft(for: position.position, maxSize: maxSize, in: screen.visibleFrame)
         panel.setFrame(PanelPlacement.frame(topLeft: topLeft, size: size), display: true)
     }
 

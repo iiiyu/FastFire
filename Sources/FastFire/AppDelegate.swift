@@ -9,10 +9,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let clipboard = ClipboardRecorder()
     private let hotKey = HotKeyController()
     private let englishInput = EnglishInput()
+    private let panelPosition = PanelPositionPreference()
     private lazy var panel = makePanel()
     private lazy var settings = SettingsWindowController(services: .init(
         hotKey: hotKey,
         englishInput: englishInput,
+        panelPosition: panelPosition,
         loginItem: SystemLoginItem(),
         clipboard: clipboard
     ))
@@ -66,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             clipboardWriter: ClipboardWriter(store: clipboard.store),
             openSettings: { [weak self] in self?.openSettings() }
         )
-        let panel = LauncherPanelController(searcher: searcher, performer: performer)
+        let panel = LauncherPanelController(searcher: searcher, performer: performer, position: panelPosition)
         panel.onShow = { [englishInput] in englishInput.begin() }
         panel.onHide = { [englishInput] in englishInput.end() }
         return panel

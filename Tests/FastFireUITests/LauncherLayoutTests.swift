@@ -70,6 +70,18 @@ struct PanelPlacementTests {
         #expect(PanelPlacement.topLeft(maxSize: maxSize, in: visibleFrame) == expected)
     }
 
+    @Test(arguments: [
+        (0.25, 0.1, CGPoint(x: 0, y: 810)),
+        (0.6, 0.3, CGPoint(x: 504, y: 630)),
+        // Off the right and bottom edges.
+        (1.5, 2, CGPoint(x: 720, y: 489)),
+    ] as [(CGFloat, CGFloat, CGPoint)])
+    func chosenPosition(center: CGFloat, topGap: CGFloat, expected: CGPoint) {
+        let position = PanelPosition(centerFraction: center, topGapFraction: topGap)
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        #expect(PanelPlacement.topLeft(for: position, maxSize: maxSize, in: screen) == expected)
+    }
+
     @Test(arguments: [60, 153, 489] as [CGFloat])
     func topEdgeIsStable(height: CGFloat) {
         let size = CGSize(width: 720, height: height)

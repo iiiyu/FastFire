@@ -50,6 +50,15 @@ final class LauncherContentView: NSVisualEffectView {
         renderSelection(of: viewModel)
     }
 
+    /// Whether the launcher can be dragged from here: the footer and the search bar, except
+    /// where a click would place the insertion point in typed text.
+    func isDragHandle(_ point: CGPoint) -> Bool {
+        if !footer.isHidden, footer.frame.contains(point) { return true }
+        guard searchBar.frame.contains(point) else { return false }
+        return searchBar.field.stringValue.isEmpty
+            || !searchBar.field.bounds.contains(searchBar.field.convert(point, from: self))
+    }
+
     private func renderSelection(of viewModel: LauncherViewModel) {
         list.setSelectedIndex(viewModel.selectedIndex)
         if launcherLayout.preview != nil {

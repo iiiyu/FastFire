@@ -8,6 +8,9 @@ final class LauncherPanel: NSPanel {
     /// Called after an undo or redo, for which text fields don't report a change.
     var onUndoOrRedo: (() -> Void)?
 
+    /// Called before a click reaches the views. Returns whether it handled the click.
+    var onMouseDown: ((NSEvent) -> Bool)?
+
     init(contentView: NSView) {
         super.init(
             contentRect: contentView.frame,
@@ -27,6 +30,11 @@ final class LauncherPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
+    }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, onMouseDown?(event) == true { return }
+        super.sendEvent(event)
     }
 
     override var canBecomeKey: Bool { true }

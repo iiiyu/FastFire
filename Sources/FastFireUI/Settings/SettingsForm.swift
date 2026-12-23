@@ -3,7 +3,7 @@ import AppKit
 /// The usual layout of a settings pane: labels on the left, their controls on the right.
 @MainActor
 enum SettingsForm {
-    static let paneSize = NSSize(width: 520, height: 290)
+    static let paneSize = NSSize(width: 520, height: 350)
 
     struct Row {
         let label: String

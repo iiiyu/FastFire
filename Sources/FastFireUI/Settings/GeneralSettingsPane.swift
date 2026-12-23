@@ -5,6 +5,7 @@ final class GeneralSettingsPane: NSViewController {
     let recorder = HotKeyRecorderButton()
     let resetButton = NSButton(title: "Use Default", target: nil, action: nil)
     let shortcutCaption = SettingsForm.makeCaption("")
+    let positionButton = NSButton(title: "Reset Position", target: nil, action: nil)
     let loginCheckbox = NSButton(checkboxWithTitle: "Open FastFire at login", target: nil, action: nil)
     let loginCaption = SettingsForm.makeCaption("Turned off in System Settings.")
     let loginSettingsButton = NSButton(title: "Open Login Items…", target: nil, action: nil)
@@ -27,6 +28,9 @@ final class GeneralSettingsPane: NSViewController {
             .init(label: "Keyboard:", controls: [englishCheckbox, SettingsForm.makeCaption(
                 "Opens the launcher with the U.S. or ABC keyboard. You can still switch while it is open. "
                     + "Your earlier input source returns when it closes."
+            )]),
+            .init(label: "Position:", controls: [positionButton, SettingsForm.makeCaption(
+                "Drag the launcher by its search bar or footer. It snaps to the guides."
             )]),
             .init(label: "Startup:", controls: [loginCheckbox, loginCaption, loginSettingsButton]),
         ])
@@ -55,6 +59,7 @@ final class GeneralSettingsPane: NSViewController {
             ?? "Click, then press the keys that open FastFire."
         shortcutCaption.textColor = services.hotKey.error == nil ? .secondaryLabelColor : .systemRed
         englishCheckbox.state = services.englishInput.isEnabled ? .on : .off
+        positionButton.isEnabled = !services.panelPosition.isDefault
         loginCheckbox.state = services.loginItem.isEnabled ? .on : .off
         loginCaption.isHidden = !services.loginItem.needsApproval
         loginSettingsButton.isHidden = !services.loginItem.needsApproval
@@ -66,6 +71,7 @@ final class GeneralSettingsPane: NSViewController {
         for (control, action) in [
             (resetButton, #selector(resetHotKey)),
             (englishCheckbox, #selector(toggleEnglishInput)),
+            (positionButton, #selector(resetPosition)),
             (loginCheckbox, #selector(toggleLoginItem)),
             (loginSettingsButton, #selector(openLoginItems)),
         ] {
@@ -91,6 +97,11 @@ final class GeneralSettingsPane: NSViewController {
 
     @objc private func toggleEnglishInput() {
         services.englishInput.isEnabled = englishCheckbox.state == .on
+    }
+
+    @objc private func resetPosition() {
+        services.panelPosition.reset()
+        refresh()
     }
 
     @objc private func toggleLoginItem() {

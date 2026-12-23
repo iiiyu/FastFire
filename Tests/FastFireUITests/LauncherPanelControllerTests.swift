@@ -14,12 +14,18 @@ struct LauncherPanelControllerTests {
         ],
     ])
     private let performer = FakePerformer()
+    private let suite: TemporaryDefaults
     private let controller: LauncherPanelController
     private var content: LauncherContentView { controller.contentView }
     private var model: LauncherViewModel { controller.viewModel }
 
-    init() {
-        controller = LauncherPanelController(searcher: searcher, performer: performer)
+    init() throws {
+        suite = try TemporaryDefaults()
+        controller = LauncherPanelController(
+            searcher: searcher,
+            performer: performer,
+            position: PanelPositionPreference(defaults: suite.defaults)
+        )
         model.enter(.root)
         content.searchBar.focus()
     }
@@ -79,6 +85,19 @@ struct LauncherPanelControllerTests {
         try type("nothing")
         #expect(controller.panel.frame.height == 60)
         #expect(controller.panel.frame.maxY == top)
+    }
+
+    @Test func dragsByTheSearchBarAndFooter() throws {
+        let inField = CGPoint(x: 300, y: 30)
+        let magnifier = CGPoint(x: 25, y: 30)
+        let footer = CGPoint(x: 300, y: content.bounds.maxY - 5)
+        content.layoutSubtreeIfNeeded()
+        #expect([inField, magnifier, footer].allSatisfy(content.isDragHandle))
+        #expect(!content.isDragHandle(CGPoint(x: 300, y: 100)))
+        // Clicks in typed text place the insertion point.
+        try type("bet")
+        #expect(!content.isDragHandle(inField))
+        #expect(content.isDragHandle(magnifier))
     }
 
     // MARK: Search field

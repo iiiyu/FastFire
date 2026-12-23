@@ -7,17 +7,20 @@ public final class SettingsWindowController: NSWindowController, NSWindowDelegat
     public struct Services {
         let hotKey: HotKeyController
         let englishInput: EnglishInput
+        let panelPosition: PanelPositionPreference
         let loginItem: any LoginItem
         let clipboard: ClipboardRecorder
 
         public init(
             hotKey: HotKeyController,
             englishInput: EnglishInput,
+            panelPosition: PanelPositionPreference,
             loginItem: any LoginItem,
             clipboard: ClipboardRecorder
         ) {
             self.hotKey = hotKey
             self.englishInput = englishInput
+            self.panelPosition = panelPosition
             self.loginItem = loginItem
             self.clipboard = clipboard
         }
@@ -39,6 +42,9 @@ public final class SettingsWindowController: NSWindowController, NSWindowDelegat
         window.isReleasedWhenClosed = false
         super.init(window: window)
         window.delegate = self
+        // Until its first layout, the window has the tab view controller's arbitrary size.
+        window.layoutIfNeeded()
+        window.setContentSize(SettingsForm.paneSize)
         window.center()
     }
 
