@@ -11,7 +11,7 @@ import Testing
 
 @Test(arguments: [
     (kVK_ANSI_K, .command, "⌘K"),
-    (kVK_F5, [.command, .shift, .option, .control], "⌃⌥⇧⌘F5"),
+    (kVK_F5, HotKey.Modifiers([.command, .shift, .option, .control]), "⌃⌥⇧⌘F5"),
     (kVK_LeftArrow, [], "←"),
     (999, .option, "⌥Key 999"),
 ] as [(Int, HotKey.Modifiers, String)])
@@ -25,7 +25,7 @@ func displaysHotKey(keyCode: Int, modifiers: HotKey.Modifiers, expected: String)
     (.option, optionKey),
     (.control, controlKey),
     (.shift, shiftKey),
-    ([.command, .option, .control, .shift], cmdKey | optionKey | controlKey | shiftKey),
+    (HotKey.Modifiers([.command, .option, .control, .shift]), cmdKey | optionKey | controlKey | shiftKey),
 ] as [(HotKey.Modifiers, Int)])
 func convertsModifiersToCarbonAndBack(modifiers: HotKey.Modifiers, flags: Int) {
     #expect(modifiers.carbonFlags == UInt32(flags))
