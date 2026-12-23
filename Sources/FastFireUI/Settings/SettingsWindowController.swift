@@ -55,6 +55,8 @@ public final class SettingsWindowController: NSWindowController, NSWindowDelegat
         NSApplication.shared.activate()
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
+        // macOS may decline the activation, which would leave the window behind other apps.
+        window?.orderFrontRegardless()
     }
 
     public func windowWillClose(_ notification: Notification) {
