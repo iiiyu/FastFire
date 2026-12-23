@@ -19,7 +19,7 @@ struct KeyHint: Equatable, Sendable {
 
     private static func label(for action: ResultAction) -> String {
         switch action {
-        case .launchApp, .openURL, .enterMode: "Open"
+        case .launchApp, .openURL, .enterMode, .openSettings: "Open"
         case .copyText, .copyClipboardItem: "Copy"
         case .deleteClipboardItem: "Delete"
         }

@@ -15,7 +15,7 @@ struct HotKeyPreferenceTests {
         #expect(HotKeyPreference(defaults: defaults).hotKey == .default)
     }
 
-    @Test(arguments: HotKey.presets)
+    @Test(arguments: HotKey.samples)
     func persists(hotKey: HotKey) {
         HotKeyPreference(defaults: defaults).hotKey = hotKey
         #expect(HotKeyPreference(defaults: defaults).hotKey == hotKey)

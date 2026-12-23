@@ -7,7 +7,15 @@ public final class ClipboardStore {
     /// Newest first.
     public private(set) var items: [ClipboardItem] = []
 
-    private let limit: Int
+    /// Lowering this deletes the oldest items.
+    public var limit: Int {
+        didSet {
+            guard items.count > limit else { return }
+            trim()
+            save()
+        }
+    }
+
     private let saveDelay: Duration
     private let file: ClipboardHistoryFile?
     private var pendingSave: Task<Void, Never>?
@@ -60,8 +68,12 @@ public final class ClipboardStore {
             sourceApp: sourceApp
         )
         items.insert(item, at: 0)
-        items.removeLast(max(0, items.count - limit))
+        trim()
         scheduleSave()
+    }
+
+    private func trim() {
+        items.removeLast(max(0, items.count - limit))
     }
 
     public func item(id: UUID) -> ClipboardItem? {

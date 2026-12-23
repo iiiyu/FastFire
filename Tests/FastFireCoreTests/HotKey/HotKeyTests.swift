@@ -3,10 +3,15 @@ import Foundation
 import Testing
 @testable import FastFireCore
 
-@Test func presetsStartWithTheDefault() {
-    #expect(HotKey.presets.map(\.displayString) == ["⌥Space", "⌃Space", "⇧⌘Space", "⌥⌘Space"])
-    #expect(HotKey.presets.first == .default)
-    #expect(HotKey.presets.filter(\.isUsable) == HotKey.presets)
+extension HotKey {
+    static let samples = [Modifiers.option, .control, [.shift, .command], [.option, .command]].map {
+        HotKey(keyCode: UInt32(kVK_Space), modifiers: $0)
+    }
+}
+
+@Test func defaultHotKey() {
+    #expect(HotKey.default.displayString == "⌥Space")
+    #expect(HotKey.default.isUsable)
 }
 
 @Test(arguments: [
@@ -36,7 +41,7 @@ func convertsModifiersToCarbonAndBack(modifiers: HotKey.Modifiers, flags: Int) {
     #expect(HotKey.Modifiers(carbonFlags: UInt32(cmdKey | alphaLock)) == .command)
 }
 
-@Test(arguments: HotKey.presets)
+@Test(arguments: HotKey.samples)
 func hotKeySurvivesCoding(hotKey: HotKey) throws {
     let data = try JSONEncoder().encode(hotKey)
     #expect(try JSONDecoder().decode(HotKey.self, from: data) == hotKey)

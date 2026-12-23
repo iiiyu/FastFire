@@ -1,6 +1,6 @@
 import Foundation
 
-/// The built-in commands that open the clipboard and dictionary modes.
+/// The built-in commands: the clipboard and dictionary modes, and Settings.
 @MainActor
 public final class CommandProvider: ResultProvider {
     struct Command {
@@ -32,6 +32,16 @@ public final class CommandProvider: ResultProvider {
                 subtitle: "Search the system dictionaries",
                 icon: .symbol("character.book.closed"),
                 action: .enterMode(.dictionary)
+            )
+        ),
+        Command(
+            keywords: ["settings", "preferences", "fastfire", "设置", "偏好设置"],
+            result: SearchResult(
+                id: "command:settings",
+                title: "FastFire Settings",
+                subtitle: "Shortcut, keyboard, startup and clipboard",
+                icon: .symbol("gearshape"),
+                action: .openSettings
             )
         ),
     ]

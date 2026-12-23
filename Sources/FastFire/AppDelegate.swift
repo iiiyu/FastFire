@@ -6,26 +6,30 @@ import FastFireUI
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let appIndex = AppIndex()
-    private let clipboardStore = ClipboardStore(fileURL: ClipboardStore.defaultFileURL)
-    private let hotKeyCenter = HotKeyCenter()
-    private let hotKeyPreference = HotKeyPreference()
+    private let clipboard = ClipboardRecorder()
+    private let hotKey = HotKeyController()
     private let englishInput = EnglishInput()
-    private lazy var clipboardMonitor = ClipboardMonitor(store: clipboardStore)
     private lazy var panel = makePanel()
+    private lazy var settings = SettingsWindowController(services: .init(
+        hotKey: hotKey,
+        englishInput: englishInput,
+        loginItem: SystemLoginItem(),
+        clipboard: clipboard
+    ))
     private var statusMenu: StatusMenuController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.mainMenu = MainMenu.make(settingsTarget: self, settingsAction: #selector(openSettings))
         appIndex.onChange = { [weak self] in self?.panel.reload() }
         appIndex.start()
-        clipboardMonitor.start()
+        clipboard.start()
         statusMenu = makeStatusMenu()
-        _ = register(hotKeyPreference.hotKey)
+        startHotKey()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         englishInput.end()
-        clipboardMonitor.stop()
-        clipboardStore.flush()
+        clipboard.stop()
         appIndex.stop()
     }
 
@@ -35,6 +39,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    @objc private func openSettings() {
+        settings.show()
+    }
+
+    /// If the shortcut doesn't work, Settings shows why and lets the user choose another one.
+    private func startHotKey() {
+        hotKey.onPress = { [weak self] in self?.panel.toggle() }
+        hotKey.start()
+        if hotKey.error != nil { openSettings() }
+    }
+
     private func makePanel() -> LauncherPanelController {
         let usage = UsageStore()
         let searcher = SearchCoordinator(providers: .init(
@@ -42,13 +57,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             apps: AppProvider(index: appIndex, usage: usage),
             commands: CommandProvider(),
             webSearch: WebSearchProvider(),
-            clipboard: ClipboardProvider(store: clipboardStore),
+            clipboard: ClipboardProvider(store: clipboard.store),
             dictionary: DictionaryProvider()
         ))
         let performer = ActionPerformer(
             usage: usage,
-            clipboardStore: clipboardStore,
-            clipboardWriter: ClipboardWriter(store: clipboardStore)
+            clipboardStore: clipboard.store,
+            clipboardWriter: ClipboardWriter(store: clipboard.store),
+            openSettings: { [weak self] in self?.openSettings() }
         )
         let panel = LauncherPanelController(searcher: searcher, performer: performer)
         panel.onShow = { [englishInput] in englishInput.begin() }
@@ -57,39 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func makeStatusMenu() -> StatusMenuController {
-        StatusMenuController(hotKey: hotKeyPreference.hotKey, englishInput: englishInput, actions: .init(
+        StatusMenuController(hotKey: hotKey, actions: .init(
             open: { [weak self] mode in self?.panel.show(mode: mode) },
-            clearClipboard: { [weak self] in self?.clearClipboard() },
-            selectHotKey: { [weak self] hotKey in self?.selectHotKey(hotKey) ?? false }
+            openSettings: { [weak self] in self?.openSettings() }
         ))
-    }
-
-    private func clearClipboard() {
-        clipboardStore.clear()
-        panel.reload()
-    }
-
-    private func selectHotKey(_ hotKey: HotKey) -> Bool {
-        guard register(hotKey) else { return false }
-        hotKeyPreference.hotKey = hotKey
-        return true
-    }
-
-    /// Tells the user if it fails; the earlier shortcut then keeps working.
-    private func register(_ hotKey: HotKey) -> Bool {
-        do {
-            try hotKeyCenter.register(hotKey) { [weak self] in self?.panel.toggle() }
-            return true
-        } catch {
-            showHotKeyError(error)
-            return false
-        }
-    }
-
-    private func showHotKeyError(_ error: any Error) {
-        let alert = NSAlert()
-        alert.messageText = "The shortcut is not available"
-        alert.informativeText = "\(error.localizedDescription) Choose a different one from the FastFire menu."
-        alert.runInFront()
     }
 }

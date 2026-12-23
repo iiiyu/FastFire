@@ -3,7 +3,7 @@ import Testing
 @testable import FastFireCore
 
 @MainActor
-private final class FakeRegistrar: HotKeyRegistering {
+final class FakeRegistrar: HotKeyRegistering {
     private final class Registration {}
     private final class WeakBox {
         weak var registration: Registration?
@@ -38,8 +38,8 @@ private final class FakeRegistrar: HotKeyRegistering {
 @MainActor
 struct HotKeyCenterTests {
     private let registrar = FakeRegistrar()
-    private let first = HotKey.presets[0]
-    private let second = HotKey.presets[1]
+    private let first = HotKey.samples[0]
+    private let second = HotKey.samples[1]
 
     @Test func pressCallsHandler() throws {
         let center = HotKeyCenter(registrar: registrar)

@@ -20,11 +20,11 @@ You need macOS 14 or later and Xcode 16 or later.
 make install   # builds FastFire.app and copies it to /Applications
 ```
 
-FastFire lives in the menu bar. Its menu changes the shortcut, turns on Launch at Login and clears the clipboard history.
+FastFire lives in the menu bar. To change the shortcut, open it at login or manage the clipboard history, choose Settings in its menu, or press ⌘, in the launcher.
 
-If you use an input method such as Pinyin, turn on Start with English Keyboard in the menu. FastFire then opens with the U.S. or ABC keyboard. You can switch while it is open, and your earlier input source returns when it closes.
+If you use an input method such as Pinyin, turn on Start with an English keyboard in Settings. FastFire then opens with the U.S. or ABC keyboard. You can switch while it is open, and your earlier input source returns when it closes.
 
-If Raycast or Alfred already uses ⌥Space, pick another shortcut in the menu.
+If Raycast or Alfred already uses ⌥Space, record another shortcut in Settings.
 
 ## Keys
 
@@ -34,12 +34,13 @@ If Raycast or Alfred already uses ⌥Space, pick another shortcut in the menu.
 | Return | Open or copy the selected result |
 | ⌘1 to ⌘9 | Open that result |
 | ⌘⌫ | Delete the selected clipboard entry |
+| ⌘, | Open Settings |
 | Esc | Clear the text, then go back, then close |
 
 ## Privacy
 
 - FastFire makes no network requests. A Google search opens in your default browser.
-- The clipboard history keeps the last 200 texts and copied files in `~/Library/Application Support/FastFire`, unencrypted but readable only by your user account. Images are not recorded.
+- The clipboard history keeps the last 200 texts and copied files (you can change the number or turn it off in Settings) in `~/Library/Application Support/FastFire`, unencrypted but readable only by your user account. Images are not recorded.
 - Entries that password managers mark as concealed or transient are never recorded.
 - It needs no Accessibility permission. Choosing a clipboard entry copies it; you paste it with ⌘V.
 

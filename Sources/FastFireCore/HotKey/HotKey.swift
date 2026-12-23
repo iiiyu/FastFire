@@ -26,18 +26,7 @@ public struct HotKey: Codable, Equatable, Hashable, Sendable {
 }
 
 extension HotKey {
-    public static let `default` = space(.option)
-
-    public static let presets: [HotKey] = [
-        .default,
-        space(.control),
-        space([.shift, .command]),
-        space([.option, .command]),
-    ]
-
-    private static func space(_ modifiers: Modifiers) -> HotKey {
-        HotKey(keyCode: UInt32(kVK_Space), modifiers: modifiers)
-    }
+    public static let `default` = HotKey(keyCode: UInt32(kVK_Space), modifiers: .option)
 
     /// For example "⌥Space".
     public var displayString: String {

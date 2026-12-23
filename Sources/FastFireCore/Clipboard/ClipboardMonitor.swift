@@ -27,6 +27,8 @@ public final class ClipboardMonitor {
         lastChangeCount = pasteboard.changeCount
     }
 
+    var isRunning: Bool { timer != nil }
+
     /// Starts watching. What is on the pasteboard at this point is not recorded.
     public func start() {
         guard timer == nil else { return }

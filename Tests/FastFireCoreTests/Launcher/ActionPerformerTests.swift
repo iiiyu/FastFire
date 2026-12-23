@@ -12,11 +12,17 @@ private final class SpyWorkspace: WorkspaceOpening {
 }
 
 @MainActor
+private final class SettingsSpy {
+    var openCount = 0
+}
+
+@MainActor
 struct ActionPerformerTests {
     private let suite: TemporaryDefaults
     private let pasteboard = FakePasteboard()
     private let workspace = SpyWorkspace()
     private let store = ClipboardStore(fileURL: nil)
+    private let settings = SettingsSpy()
     private let usage: UsageStore
     private let performer: ActionPerformer
 
@@ -27,7 +33,8 @@ struct ActionPerformerTests {
             workspace: workspace,
             usage: usage,
             clipboardStore: store,
-            clipboardWriter: ClipboardWriter(store: store, pasteboard: pasteboard)
+            clipboardWriter: ClipboardWriter(store: store, pasteboard: pasteboard),
+            openSettings: { [settings] in settings.openCount += 1 }
         )
     }
 
@@ -65,6 +72,11 @@ struct ActionPerformerTests {
         let id = try #require(store.items.first?.id)
         #expect(performer.perform(.deleteClipboardItem(id)) == .refresh)
         #expect(store.items.isEmpty)
+    }
+
+    @Test func opensSettings() {
+        #expect(performer.perform(.openSettings) == .dismiss)
+        #expect(settings.openCount == 1)
     }
 
     @Test(arguments: LauncherMode.allCases)

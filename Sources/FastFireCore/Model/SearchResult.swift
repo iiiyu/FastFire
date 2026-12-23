@@ -56,6 +56,7 @@ public enum ResultAction: Equatable, Sendable {
     case copyClipboardItem(UUID)
     case deleteClipboardItem(UUID)
     case enterMode(LauncherMode)
+    case openSettings
 }
 
 /// What the launcher panel should do once an action was performed.

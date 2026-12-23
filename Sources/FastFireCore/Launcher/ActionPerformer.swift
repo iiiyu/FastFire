@@ -29,17 +29,20 @@ public final class ActionPerformer: ActionPerforming {
     private let usage: UsageStore
     private let clipboardStore: ClipboardStore
     private let clipboardWriter: ClipboardWriter
+    private let openSettings: () -> Void
 
     public init(
         workspace: any WorkspaceOpening = SystemWorkspace(),
         usage: UsageStore,
         clipboardStore: ClipboardStore,
-        clipboardWriter: ClipboardWriter
+        clipboardWriter: ClipboardWriter,
+        openSettings: @escaping () -> Void
     ) {
         self.workspace = workspace
         self.usage = usage
         self.clipboardStore = clipboardStore
         self.clipboardWriter = clipboardWriter
+        self.openSettings = openSettings
     }
 
     public func perform(_ action: ResultAction) -> ActionOutcome {
@@ -62,6 +65,9 @@ public final class ActionPerformer: ActionPerforming {
             return .refresh
         case .enterMode(let mode):
             return .changeMode(mode)
+        case .openSettings:
+            openSettings()
+            return .dismiss
         }
     }
 }
